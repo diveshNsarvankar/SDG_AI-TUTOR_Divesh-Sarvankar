@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduMind AI – Your Smart Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F5F0; --surface: #FFFFFF; --surface2: #F0EDE6;
+    --accent: #2D6A4F; --accent-light: #D8EFE4; --accent-dark: #1B4332;
+    --text: #1A1A1A; --text-muted: #6B6860; --border: #E2DDD6;
+    --radius: 16px; --radius-sm: 10px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 34px; height: 34px; background: var(--accent); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .logo-badge { font-size: 11px; background: var(--accent-light); color: var(--accent-dark); padding: 3px 10px; border-radius: 999px; font-weight: 500; }
+  .sdg-tag { font-size: 12px; color: var(--text-muted); }
+  .app-shell { display: grid; grid-template-columns: 240px 1fr; flex: 1; max-width: 1050px; width: 100%; margin: 0 auto; padding: 1.25rem; gap: 1.1rem; align-items: start; }
+  .sidebar { display: flex; flex-direction: column; gap: 0.9rem; }
+  .sidebar-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .sidebar-card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.65rem; font-weight: 600; }
+  .subject-btn { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.55rem 0.8rem; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); margin-bottom: 5px; text-align: left; transition: background 0.12s, border-color 0.12s; }
+  .subject-btn:hover { background: var(--surface2); border-color: var(--accent); }
+  .subject-btn.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); font-weight: 500; }
+  .tip-box { background: var(--accent-light); border-radius: var(--radius-sm); padding: 0.8rem 0.9rem; font-size: 13px; color: var(--accent-dark); line-height: 1.6; }
+  .tip-box strong { font-weight: 600; display: block; margin-bottom: 3px; }
+  .chat-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; height: calc(100vh - 110px); min-height: 480px; overflow: hidden; }
+  .chat-header { padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .chat-header-left { display: flex; align-items: center; gap: 9px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #52C97C; }
+  .chat-header h2 { font-size: 14px; font-weight: 600; }
+  .chat-header p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .clear-btn { font-size: 12px; color: var(--text-muted); background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .clear-btn:hover { background: var(--surface2); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; scroll-behavior: smooth; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; max-width: 84%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.ai { align-self: flex-start; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .avatar.ai { background: var(--accent-light); }
+  .avatar.user { background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; }
+  .bubble { padding: 0.65rem 0.95rem; border-radius: 14px; font-size: 14px; line-height: 1.65; }
+  .msg.ai .bubble { background: var(--surface2); border-bottom-left-radius: 4px; color: var(--text); }
+  .msg.user .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble strong { font-weight: 600; }
+  .bubble ul { padding-left: 1.1rem; margin-top: 0.3rem; }
+  .bubble li { margin-bottom: 2px; }
+  .quick-questions { padding: 0 1.1rem 0.65rem; display: flex; flex-wrap: wrap; gap: 5px; }
+  .quick-q { font-size: 12px; background: var(--accent-light); color: var(--accent-dark); border: none; border-radius: 999px; padding: 5px 11px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+  .quick-q:hover { background: #b7dfc8; }
+  .input-bar { padding: 0.9rem 1.1rem; border-top: 1px solid var(--border); display: flex; gap: 9px; align-items: flex-end; }
+  .input-bar textarea { flex: 1; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 14px; resize: none; outline: none; min-height: 40px; max-height: 110px; line-height: 1.5; background: var(--bg); color: var(--text); transition: border-color 0.12s; }
+  .input-bar textarea:focus { border-color: var(--accent); }
+  .input-bar textarea::placeholder { color: var(--text-muted); }
+  .send-btn { width: 40px; height: 40px; background: var(--accent); border: none; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.12s; }
+  .send-btn:hover { background: var(--accent-dark); }
+  .send-btn:disabled { background: var(--border); cursor: not-allowed; }
+  .send-btn svg { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .typing { display: flex; align-items: center; gap: 4px; padding: 0.6rem 0.95rem; }
+  .typing span { width: 7px; height: 7px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+  .quiz-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem; margin-top: 0.5rem; }
+  .quiz-card .quiz-q { font-size: 14px; font-weight: 500; margin-bottom: 0.5rem; }
+  .quiz-option { display: block; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 6px 11px; margin-bottom: 5px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; transition: background 0.12s; color: var(--text); }
+  .quiz-option:hover:not([disabled]) { background: var(--accent-light); border-color: var(--accent); }
+  .quiz-option.correct { background: #D1FAE5 !important; border-color: #059669 !important; color: #064E3B !important; }
+  .quiz-option.wrong { background: #FEE2E2 !important; border-color: #DC2626 !important; color: #7F1D1D !important; }
+  .welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; height: 100%; padding: 2rem; gap: 0.6rem; }
+  .welcome h3 { font-family: 'DM Serif Display', serif; font-size: 21px; }
+  .welcome p { font-size: 14px; color: var(--text-muted); max-width: 300px; line-height: 1.7; }
+  @media (max-width: 680px) {
+    .app-shell { grid-template-columns: 1fr; padding: 0.6rem; }
+    .sidebar { display: none; }
+    .chat-wrapper { height: calc(100vh - 90px); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <span class="logo-text">EduMind AI</span>
+    <span class="logo-badge">SDG 4 · Quality Education</span>
+  </div>
+  <span class="sdg-tag">Free AI Tutor</span>
+</header>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <h3>Pick a subject</h3>
+      <button class="subject-btn active" onclick="setSubject('General Learning', this)">🎓 General Learning</button>
+      <button class="subject-btn" onclick="setSubject('Mathematics', this)">➗ Mathematics</button>
+      <button class="subject-btn" onclick="setSubject('Science', this)">🔬 Science</button>
+      <button class="subject-btn" onclick="setSubject('History', this)">📜 History</button>
+      <button class="subject-btn" onclick="setSubject('English', this)">📖 English & Literature</button>
+      <button class="subject-btn" onclick="setSubject('Computer Science', this)">💻 Computer Science</button>
+    </div>
+    <div class="sidebar-card">
+      <h3>Quick actions</h3>
+      <button class="subject-btn" onclick="sendQuick('quiz')">🧠 Quiz me</button>
+      <button class="subject-btn" onclick="sendQuick('summary')">📝 Summarize topic</button>
+      <button class="subject-btn" onclick="sendQuick('tip')">💡 Study tip</button>
+    </div>
+    <div class="tip-box">
+      <strong>💬 How to use EduMind</strong>
+      Pick a subject and ask anything! Try: "Explain C++", "What is photosynthesis?", or "Quiz me".
+    </div>
+  </aside>
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="status-dot"></div>
+        <div>
+          <h2 id="chat-title">General Learning</h2>
+          <p>Ask anything — I'll explain it clearly</p>
+        </div>
+      </div>
+      <button class="clear-btn" onclick="clearChat()">Clear chat</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="welcome" id="welcome-screen">
+        <div style="font-size:40px;margin-bottom:0.4rem">🎓</div>
+        <h3>Hi, I'm your EduMind Tutor!</h3>
+        <p>Pick a subject from the sidebar and ask me anything. I can explain topics, help with homework, and quiz you — completely free!</p>
+      </div>
+    </div>
+    <div class="quick-questions">
+      <button class="quick-q" onclick="sendQuick('What is photosynthesis?')">Photosynthesis</button>
+      <button class="quick-q" onclick="sendQuick('Explain Python programming')">Python basics</button>
+      <button class="quick-q" onclick="sendQuick('Explain C++ programming')">C++ basics</button>
+      <button class="quick-q" onclick="sendQuick('What caused World War 1?')">WW1 causes</button>
+      <button class="quick-q" onclick="sendQuick('quiz')">🧠 Quiz me!</button>
+    </div>
+    <div class="input-bar">
+      <textarea id="user-input" placeholder="Ask your tutor anything..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+let currentSubject = 'General Learning';
+let isLoading = false;
+
+// ── KNOWLEDGE BASE ─────────────────────────────────────────────────────
+const topics = {
+  // keywords array maps to answer text
+  'study tips|how to study|study better|memorize|revision': `Here are proven study tips:\n\n**1. Spaced Repetition** – Review material over increasing gaps (today, tomorrow, next week). Beats cramming every time.\n\n**2. Active Recall** – Close your notes and try to remember what you learned. This strengthens memory far more than re-reading.\n\n**3. Pomodoro Technique** – Study 25 minutes, break 5 minutes. Keeps your brain fresh.\n\n**4. Teach it back** – Explain the topic as if teaching someone else. If you can't explain it simply, you don't fully know it yet.\n\n**5. Sleep is essential** – Your brain consolidates memories during sleep. Never sacrifice sleep for late-night cramming!\n\nWould you like study tips for a specific subject?`,
+
+  'how to learn|learning tips|learn faster|learn better': `**How to learn anything effectively:**\n\n**Step 1 – Get the big picture first.** Skim the whole topic before diving deep. Your brain learns better when it sees where things fit.\n\n**Step 2 – Break it into small chunks.** One concept at a time — don't overwhelm yourself.\n\n**Step 3 – Practice actively.** Do problems, write summaries, take quizzes — don't just read passively.\n\n**Step 4 – Make connections.** Link new knowledge to things you already know.\n\n**Step 5 – Review and revisit.** Come back after 1 day, then 1 week.\n\nWhat subject would you like help learning?`,
+
+  // MATHS
+  'pythagorean|pythagoras|right triangle|hypotenuse': `The **Pythagorean Theorem** is one of the most famous formulas in maths:\n\n📐 **a² + b² = c²**\n\nwhere **c** is the longest side (hypotenuse) of a right-angled triangle, and **a** and **b** are the other two sides.\n\n**Example:** If one side = 3 and another = 4:\n3² + 4² = 9 + 16 = 25\nc = √25 = **5** ✅\n\nThis is the famous 3-4-5 triangle!\n\n**Real-life uses:** Architects check right angles, GPS calculates distances.\n\nWould you like a practice problem?`,
+
+  'algebra|equation|solve for x|linear equation': `**Algebra** is about finding unknown values using equations.\n\n**Golden rule:** Whatever you do to one side, do to the other side.\n\n**Example:** Solve 2x + 5 = 13\n→ Subtract 5: 2x = 8\n→ Divide by 2: x = **4** ✅\n\n**Types:**\n- Linear: x + 3 = 7\n- Quadratic: x² - 5x + 6 = 0\n- Simultaneous: two equations, two unknowns\n\nThink of algebra as a balance scale — keep both sides equal!\n\nWant a practice problem?`,
+
+  'fraction|fractions|numerator|denominator': `**Fractions** represent a part of a whole.\n\n**Adding — same denominator:**\n1/4 + 2/4 = 3/4\n\n**Adding — different denominators:**\n1/3 + 1/4 = 4/12 + 3/12 = **7/12**\n\n**Multiplying:** Top × top, bottom × bottom\n2/3 × 3/5 = 6/15 = **2/5**\n\n**Dividing:** Flip the second, then multiply\n2/3 ÷ 1/2 = 2/3 × 2/1 = **4/3**\n\nWould you like more examples or a quiz?`,
+
+  'percentage|percent|%': `**Percentages** mean "out of 100".\n\n**Formula:** % = (Part ÷ Whole) × 100\n\n**Example:** You scored 45 out of 60:\n(45 ÷ 60) × 100 = **75%**\n\n**Finding a % of a number:**\n20% of 150 = (20/100) × 150 = **30**\n\n**Percentage increase:**\nNew = Old × (1 + rate/100)\n\n**Used everywhere:** Discounts, taxes, exam scores, interest rates.\n\nWant a practice problem?`,
+
+  'geometry|area|perimeter|circle|triangle area': `**Key Geometry formulas:**\n\n**Rectangle:**\n- Area = length × width\n- Perimeter = 2(l + w)\n\n**Triangle:**\n- Area = ½ × base × height\n\n**Circle:**\n- Area = π × r²\n- Circumference = 2 × π × r\n(π ≈ 3.14159)\n\n**Example:** Circle with radius 5:\n- Area = 3.14 × 25 = **78.5 sq units**\n- Circumference = 2 × 3.14 × 5 = **31.4 units**\n\nWould you like to explore 3D shapes or angles next?`,
+
+  // SCIENCE
+  'photosynthesis|chlorophyll|chloroplast': `**Photosynthesis** is how plants make food using sunlight! 🌱\n\n**The equation:**\n6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂\n\nIn plain English:\n*Carbon dioxide + Water + Sunlight → Sugar + Oxygen*\n\n**Where it happens:** Inside chloroplasts — the green parts of plant cells. Chlorophyll is the green pigment that captures sunlight.\n\n**Why it matters:**\n- Produces oxygen we breathe 🌬️\n- Base of almost every food chain\n- Removes CO₂ from the atmosphere\n\n**Analogy:** A plant is a solar-powered kitchen — sunlight is the power, CO₂ and water are ingredients, sugar is the meal!\n\nWant to know about the light-dependent and light-independent stages?`,
+
+  'cell|nucleus|mitochondria|organelle|membrane': `**Cells** are the basic building blocks of all life.\n\n**Two main types:**\n🦠 **Prokaryotic** — no nucleus (e.g. bacteria)\n🧫 **Eukaryotic** — has nucleus (animals, plants, fungi)\n\n**Key organelles:**\n- **Nucleus** – Control centre, holds DNA\n- **Mitochondria** – Powerhouse, makes energy (ATP)\n- **Cell membrane** – Controls what enters/exits\n- **Ribosomes** – Make proteins\n- **Cell wall** – Plant cells only, rigid structure\n- **Chloroplasts** – Plant cells only, for photosynthesis\n\n**Analogy:** A cell is like a city — nucleus = city hall, mitochondria = power stations, membrane = city border!\n\nWant to go deeper into any organelle?`,
+
+  'newton|force|motion|acceleration|f=ma|inertia': `**Newton's 3 Laws of Motion:**\n\n**1st Law (Inertia):** An object stays still or keeps moving at constant speed unless a force acts on it.\n→ Example: A book on a table stays still until you push it.\n\n**2nd Law: F = ma**\nForce = Mass × Acceleration\n→ The heavier the object, the more force needed.\n→ Example: Pushing a car takes more force than pushing a bicycle.\n\n**3rd Law (Action-Reaction):** Every action has an equal and opposite reaction.\n→ Example: A rocket pushes gas down → gas pushes rocket up!\n\nPublished in 1687 — still describes nearly all everyday motion.\n\nWant practice problems using F = ma?`,
+
+  'gravity|gravitational|weight|mass': `**Gravity** is the force that attracts objects with mass toward each other.\n\n**Key facts:**\n- On Earth, gravity pulls everything down at **9.8 m/s²**\n- **Weight = mass × gravity** (W = mg)\n- Mass is how much matter you have (kg)\n- Weight is the force of gravity on that mass (Newtons)\n\n**Example:** A 50 kg person's weight on Earth:\nW = 50 × 9.8 = **490 N**\n\n**On the Moon** (gravity = 1.6 m/s²):\nW = 50 × 1.6 = **80 N** — you'd feel much lighter!\n\n**Isaac Newton** discovered gravity when he observed an apple falling (around 1666).\n\nWould you like to explore more physics topics?`,
+
+  'periodic table|element|atom|proton|neutron|electron': `**The Atom** is the smallest unit of an element.\n\n**Structure:**\n- **Protons** (+) — in the nucleus, determine the element\n- **Neutrons** (neutral) — in the nucleus, add mass\n- **Electrons** (-) — orbit the nucleus in shells\n\n**Atomic number** = number of protons\n**Mass number** = protons + neutrons\n\n**The Periodic Table** organises all 118 known elements by atomic number.\n- **Rows** = Periods (energy levels)\n- **Columns** = Groups (similar properties)\n- **Left side** = Metals\n- **Right side** = Non-metals\n\n**Common elements to know:**\nH (Hydrogen, 1), O (Oxygen, 8), C (Carbon, 6), Fe (Iron, 26), Au (Gold, 79)\n\nWould you like to know about chemical reactions or bonding?`,
+
+  // HISTORY
+  'world war 1|ww1|first world war|great war|1914': `**World War 1 (1914–1918)**\n\n**Causes — remember MAIN:**\n- **M**ilitarism – European powers built massive armies\n- **A**lliances – Europe split into two armed camps\n- **I**mperialism – Competition for colonies created rivalry\n- **N**ationalism – Groups wanted independence or dominance\n\n**The spark:** Archduke Franz Ferdinand assassinated in Sarajevo, 28 June 1914.\n\n**The sides:**\n- Allies: Britain, France, Russia (later USA)\n- Central Powers: Germany, Austria-Hungary, Ottoman Empire\n\n**Result:** 17+ million dead. Treaty of Versailles (1919) punished Germany so harshly it planted seeds for WW2.\n\nWant to know about the trenches, key battles, or the aftermath?`,
+
+  'world war 2|ww2|second world war|1939|1945|hitler|nazi': `**World War 2 (1939–1945)** — deadliest conflict in history.\n\n**Causes:**\n- Treaty of Versailles left Germany humiliated\n- Adolf Hitler rose to power promising revenge\n- Appeasement: Western nations hoped Hitler would stop\n\n**Key events:**\n- **1939** – Germany invades Poland → Britain & France declare war\n- **1940** – Fall of France; Battle of Britain\n- **1941** – Germany invades USSR; Japan attacks Pearl Harbor → USA joins\n- **1944** – D-Day landings in Normandy\n- **1945** – Germany surrenders (May); atomic bombs on Japan → Japan surrenders (August)\n\n**Result:** 70–85 million dead. UN formed. Cold War begins.\n\nWant to explore any specific event?`,
+
+  'french revolution|bastille|napoleon|1789': `**The French Revolution (1789–1799)**\n\n**Why it happened:**\n- France bankrupt after wars\n- Poor were starving; rich paid almost no tax\n- Enlightenment ideas about liberty and equality spreading\n\n**Key events:**\n- **July 14, 1789** – Storming of the Bastille! Revolution begins\n- **1791** – Constitutional monarchy\n- **1793–94** – Reign of Terror: thousands guillotined\n- **1799** – Napoleon seizes power\n\n**Legacy:** *Liberté, Égalité, Fraternité* influenced revolutions worldwide.\n\nWant to know more about Napoleon or Marie Antoinette?`,
+
+  'cold war|ussr|soviet|communism|capitalism': `**The Cold War (1947–1991)** was a political and ideological struggle between the USA and USSR — never direct combat.\n\n**Two sides:**\n- **USA** – Capitalism, democracy, NATO\n- **USSR** – Communism, Soviet bloc, Warsaw Pact\n\n**Key events:**\n- Berlin Wall built 1961, fell 1989\n- Cuban Missile Crisis (1962) — world came closest to nuclear war\n- Space Race: USSR launched Sputnik (1957); USA landed on Moon (1969)\n- Arms race: both sides built massive nuclear arsenals\n\n**End:** USSR collapsed in 1991. Cold War over.\n\nWould you like to know more about any specific event?`,
+
+  // ENGLISH
+  'essay|peel|paragraph|thesis|introduction|conclusion': `**How to write a great essay:**\n\n**Structure — use PEEL for body paragraphs:**\n- **P**oint – State your argument\n- **E**vidence – Quote or example to support it\n- **E**xplain – Analyse how evidence proves your point\n- **L**ink – Connect back to the question\n\n**Full essay layout:**\n1. **Introduction** – Hook + context + thesis statement\n2. **Body paragraphs** – One idea per paragraph (PEEL)\n3. **Conclusion** – Summarise + restate thesis + final thought\n\n**Golden rules:**\n- Never start sentences with "I" in formal essays\n- Vary sentence length\n- Proofread for spelling and grammar!\n\nWould you like help writing a specific type of essay?`,
+
+  'grammar|punctuation|apostrophe|comma|tense|their there': `**Key English Grammar rules:**\n\n**Common confusions:**\n- **Their/There/They're** – possession / place / they are\n- **Your/You're** – possession / you are\n- **Its/It's** – possession / it is\n- **Affect/Effect** – verb / noun\n\n**Tenses:**\n- Past: "She walked"\n- Present: "She walks"\n- Future: "She will walk"\n- Present perfect: "She has walked"\n\n**Punctuation:**\n- Commas: separate list items and introductory clauses\n- Semicolons: join two related complete sentences\n- Apostrophes: possession (John's) or contractions (don't)\n\nWould you like practice exercises?`,
+
+  'shakespeare|hamlet|romeo|macbeth|othello|midsummer': `**William Shakespeare (1564–1616)** — greatest writer in the English language.\n\n**Key plays:**\n- **Hamlet** – Revenge and madness. "To be or not to be"\n- **Romeo and Juliet** – Tragic love story\n- **Macbeth** – Ambition and guilt\n- **A Midsummer Night's Dream** – Comedy, magic, love\n- **Othello** – Jealousy and manipulation\n\n**Why study him?**\n- Invented 1,700+ English words (bedroom, lonely, generous...)\n- Themes — love, jealousy, power, betrayal — are timeless\n\n**Tip:** Read it aloud! It was written to be performed, not read silently.\n\nWhich play are you studying?`,
+
+  // COMPUTER SCIENCE
+  'c\\+\\+|cpp|cplusplus': `**C++** is a powerful, fast programming language used in games, systems, and performance-critical software.\n\n**Your first C++ program:**\n\`\`\`\n#include <iostream>\nusing namespace std;\nint main() {\n    cout << "Hello, World!" << endl;\n    return 0;\n}\n\`\`\`\n\n**Key features:**\n- **Fast** – Close to hardware, executes very quickly\n- **Object-Oriented** – Uses classes and objects\n- **Manual memory** – You control memory with new/delete\n- **Used in:** Games (Unreal Engine), Chrome browser, operating systems\n\n**C++ basics:**\n- Variables: \`int age = 16;\`\n- Loop: \`for (int i=0; i<5; i++)\`\n- Function: \`int add(int a, int b) { return a+b; }\`\n\n**C++ vs Python:** Python is easier to write; C++ is much faster to run.\n\nWould you like to learn loops, functions, or object-oriented programming?`,
+
+  'python|def |print(': `**Python** is the most beginner-friendly programming language!\n\n**Your first program:**\n\`\`\`\nprint("Hello, World!")\n\`\`\`\n\n**Why Python is great:**\n- Clean syntax — reads almost like English\n- No semicolons or curly braces needed\n- Huge free community and resources\n\n**Basic examples:**\n\`\`\`\n# Variables\nname = "Aisha"\nage = 16\n\n# If statement\nif age >= 18:\n    print("Adult")\nelse:\n    print("Minor")\n\n# Loop\nfor i in range(5):\n    print(i)\n\n# Function\ndef greet(name):\n    return "Hello, " + name\n\`\`\`\n\n**Python is used for:** AI, data science, web development, automation.\n\nWould you like to learn loops, functions, or a mini project?`,
+
+  'javascript|js|html|css|web|website|webpage|frontend': `**Web Development basics:**\n\n**Three languages work together:**\n- **HTML** – Structure of the page (headings, paragraphs, buttons)\n- **CSS** – Styling (colours, fonts, layout)\n- **JavaScript** – Interactivity (clicks, animations, logic)\n\n**Simple HTML example:**\n\`\`\`\n<!DOCTYPE html>\n<html>\n  <head><title>My Page</title></head>\n  <body>\n    <h1>Hello World</h1>\n    <button onclick="alert('Hi!')">Click me</button>\n  </body>\n</html>\n\`\`\`\n\n**CSS example:**\n\`\`\`\nh1 { color: green; font-size: 32px; }\n\`\`\`\n\n**JavaScript example:**\n\`\`\`\nlet name = prompt("Your name?");\nalert("Hello, " + name);\n\`\`\`\n\nWould you like to learn more about HTML, CSS, or JavaScript?`,
+
+  'variable|int |string |boolean|data type': `**Variables** store data in a program — like labelled boxes.\n\n**Examples across languages:**\n\`\`\`\nPython:       name = "Alice"\nJavaScript:   let age = 16;\nC++:          int score = 95;\nJava:         String city = "Mumbai";\n\`\`\`\n\n**Common data types:**\n- **int** – Whole numbers: 10, -3, 0\n- **float** – Decimals: 3.14, 9.81\n- **string** – Text: "Hello", "Mumbai"\n- **boolean** – True or False only\n\n**Naming rules:**\n- Start with a letter or underscore, never a number\n- No spaces — use camelCase or snake_case\n- Make names meaningful: studentAge not x\n\n**Analogy:** A variable is like a contact in your phone — the name helps you find the value quickly.\n\nWould you like to learn about loops or functions next?`,
+
+  'loop|for loop|while loop|iteration|repeat': `**Loops** repeat code multiple times without writing it over and over!\n\n**For loop** — when you know how many times:\n\`\`\`\nPython:\nfor i in range(5):\n    print(i)\n# Prints: 0 1 2 3 4\n\nC++:\nfor (int i = 0; i < 5; i++) {\n    cout << i;\n}\n\`\`\`\n\n**While loop** — repeats while condition is true:\n\`\`\`\nPython:\ncount = 0\nwhile count < 5:\n    print(count)\n    count += 1\n\`\`\`\n\n**Real-life analogy:** "Do 20 push-ups" — the action repeats 20 times.\n\n**Common uses:**\n- Go through every item in a list\n- Repeat a game until the player quits\n- Read each line of a file\n\n⚠️ **Avoid infinite loops!** Always make sure your loop can end.\n\nWould you like to learn about functions or arrays?`,
+
+  'function|def|method|return|parameter': `**Functions** are reusable blocks of code that do a specific job.\n\nWrite it once, call it anytime you need it!\n\n**Python:**\n\`\`\`\ndef calculate_area(length, width):\n    area = length * width\n    return area\n\nresult = calculate_area(5, 3)\nprint(result)  # Outputs: 15\n\`\`\`\n\n**C++:**\n\`\`\`\nint calculateArea(int length, int width) {\n    return length * width;\n}\n\`\`\`\n\n**Key parts:**\n- **Name** – What you call it\n- **Parameters** – Inputs it receives\n- **Body** – The code that runs\n- **Return value** – What it gives back\n\n**Analogy:** A function is like a vending machine — put in coins (parameters), get a snack (return value)!\n\n**Why use functions?**\n- Avoid repeating code (DRY – Don't Repeat Yourself)\n- Easier to read and fix\n- Break big problems into small pieces\n\nWould you like to learn about arrays or object-oriented programming?`,
+
+  'algorithm|sorting|binary search|big o|complexity': `An **algorithm** is a step-by-step set of instructions to solve a problem.\n\n**Everyday example — making tea:**\n1. Boil water\n2. Put teabag in cup\n3. Pour water\n4. Wait 3 minutes\n5. Remove teabag\n\n**Good algorithms are:**\n- **Clear** – Each step is unambiguous\n- **Finite** – Must eventually stop\n- **Correct** – Produces the right result\n\n**Famous CS algorithms:**\n- **Binary Search** – Finds items in sorted lists very fast (O log n)\n- **Bubble Sort** – Compares and swaps adjacent items\n- **Dijkstra's** – Finds shortest path (used in GPS!)\n\n**Big O Notation** measures how fast an algorithm is:\n- O(1) – Instant (best)\n- O(log n) – Very fast\n- O(n) – Linear\n- O(n²) – Slow for large data\n\nWould you like a step-by-step walkthrough of any algorithm?`,
+
+  'programming|coding|code|software|what is programming': `**Programming** is giving a computer step-by-step instructions to solve a problem.\n\nComputers only understand 1s and 0s (binary), so programming languages let us write in human-readable form.\n\n**Popular languages:**\n- **Python** – Data science, AI, beginner-friendly ⭐\n- **JavaScript** – Websites and web apps\n- **C++** – Games, performance-critical software\n- **Java** – Android apps, enterprise software\n- **HTML/CSS** – Building the look of websites\n\n**Core concepts every programmer learns:**\n- Variables, loops, conditions, functions\n- Data structures (lists, dictionaries)\n- Problem decomposition — breaking big problems into small ones\n\n**Best language to start with:** Python — it reads almost like English!\n\nWould you like to learn about Python, C++, JavaScript, or variables/loops/functions?`,
+
+  'internet|network|dns|ip address|http|server': `**How the Internet works:**\n\n1. You type a URL (e.g. google.com) in your browser\n2. Your computer asks a **DNS server** to find the IP address\n3. Your computer sends a request via your router and ISP\n4. The request travels through cables and wireless signals worldwide\n5. Google's **server** sends back the webpage data\n6. Your browser reads the **HTML/CSS/JavaScript** and displays the page\n\n**Key concepts:**\n- **IP address** – Unique ID of every device online (like a home address)\n- **DNS** – The internet's phone book\n- **HTTP/HTTPS** – Rules for sending web data (S = Secure)\n- **Packet switching** – Data split into small packets, reassembled at destination\n\nThe internet started as ARPANET in 1969!\n\nWould you like to know about cybersecurity or how browsers work?`
+};
+
+// ── QUIZZES ────────────────────────────────────────────────────────────
+const allQuizzes = {
+  'General Learning': [
+    { q: "What is the capital of France?", options: ["A) Berlin","B) Madrid","C) Paris","D) Rome"], correct:"C", explain:"Paris is the capital and largest city of France." },
+    { q: "How many continents are on Earth?", options: ["A) 5","B) 6","C) 7","D) 8"], correct:"C", explain:"Earth has 7 continents: Africa, Antarctica, Asia, Australia, Europe, North America, and South America." },
+    { q: "What is the boiling point of water?", options: ["A) 50°C","B) 75°C","C) 90°C","D) 100°C"], correct:"D", explain:"Water boils at 100°C (212°F) at standard sea-level pressure." },
+    { q: "Which planet is closest to the Sun?", options: ["A) Venus","B) Mercury","C) Earth","D) Mars"], correct:"B", explain:"Mercury is the closest planet to the Sun." }
+  ],
+  'Mathematics': [
+    { q: "What is 15% of 200?", options: ["A) 25","B) 30","C) 35","D) 40"], correct:"B", explain:"15% of 200 = (15/100) × 200 = 30." },
+    { q: "If a=6 and b=8, what is the hypotenuse?", options: ["A) 9","B) 10","C) 11","D) 12"], correct:"B", explain:"6² + 8² = 100. √100 = 10." },
+    { q: "Solve: 3x + 6 = 21", options: ["A) 3","B) 4","C) 5","D) 6"], correct:"C", explain:"3x = 15, x = 5." },
+    { q: "What is 1/2 + 1/3?", options: ["A) 2/5","B) 2/6","C) 5/6","D) 3/5"], correct:"C", explain:"Common denominator 6: 3/6 + 2/6 = 5/6." }
+  ],
+  'Science': [
+    { q: "What gas do plants release in photosynthesis?", options: ["A) Carbon dioxide","B) Nitrogen","C) Oxygen","D) Hydrogen"], correct:"C", explain:"Plants release oxygen (O₂) as a byproduct of photosynthesis." },
+    { q: "Which organelle is the 'powerhouse of the cell'?", options: ["A) Nucleus","B) Ribosome","C) Chloroplast","D) Mitochondria"], correct:"D", explain:"Mitochondria produce ATP (energy) for the cell." },
+    { q: "What is the chemical formula for water?", options: ["A) CO₂","B) H₂O","C) O₂","D) NaCl"], correct:"B", explain:"Water = 2 hydrogen + 1 oxygen = H₂O." },
+    { q: "F=10N, mass=2kg. What is acceleration?", options: ["A) 2 m/s²","B) 4 m/s²","C) 5 m/s²","D) 20 m/s²"], correct:"C", explain:"a = F/m = 10/2 = 5 m/s²." }
+  ],
+  'History': [
+    { q: "What triggered World War 1?", options: ["A) Invasion of Poland","B) Assassination of Franz Ferdinand","C) Sinking of the Titanic","D) Russian Revolution"], correct:"B", explain:"Franz Ferdinand's assassination in Sarajevo on 28 June 1914 triggered WW1." },
+    { q: "In which year did WW2 end?", options: ["A) 1943","B) 1944","C) 1945","D) 1946"], correct:"C", explain:"WW2 ended in 1945 — Germany surrendered in May, Japan in September." },
+    { q: "French Revolution slogan:", options: ["A) Liberty, Power, Victory","B) Freedom, Justice, Peace","C) Liberty, Equality, Brotherhood","D) Unity, Strength, Progress"], correct:"C", explain:"Liberté, Égalité, Fraternité — Liberty, Equality, Brotherhood." },
+    { q: "Who led Nazi Germany in WW2?", options: ["A) Mussolini","B) Stalin","C) Hitler","D) Franco"], correct:"C", explain:"Adolf Hitler was the Führer of Nazi Germany from 1934–1945." }
+  ],
+  'English': [
+    { q: "Which is correct?", options: ["A) Their going to the park","B) There going to the park","C) They're going to the park","D) Theyre going"], correct:"C", explain:"They're = they are. Their is possessive, there is a place." },
+    { q: "PEEL stands for:", options: ["A) Point, Example, Evidence, Link","B) Point, Evidence, Explain, Link","C) Paragraph, Evidence, Explain, Logic","D) Point, Essay, Explain, Language"], correct:"B", explain:"PEEL = Point, Evidence, Explain, Link — for body paragraphs." },
+    { q: "Who wrote Romeo and Juliet?", options: ["A) Charles Dickens","B) Jane Austen","C) William Shakespeare","D) Oscar Wilde"], correct:"C", explain:"Romeo and Juliet was written by Shakespeare around 1594–96." },
+    { q: "Correct apostrophe use:", options: ["A) The dog wagged it's tail","B) The dogs tail wagged","C) The dog wagged its tail","D) The dogs' tail wagged"], correct:"C", explain:"'Its' (no apostrophe) is possessive. 'It's' means 'it is'." }
+  ],
+  'Computer Science': [
+    { q: "What does HTML stand for?", options: ["A) Hyper Text Markup Language","B) High Transfer Machine Language","C) Hyper Transfer Mode Link","D) Home Tool Markup Language"], correct:"A", explain:"HTML = HyperText Markup Language — the standard for web pages." },
+    { q: "Which is a programming language?", options: ["A) Microsoft Word","B) Google Chrome","C) Python","D) Windows"], correct:"C", explain:"Python is a programming language. The others are software applications." },
+    { q: "CPU stands for:", options: ["A) Central Processing Unit","B) Computer Power Unit","C) Central Program Utility","D) Core Processing Unit"], correct:"A", explain:"CPU = Central Processing Unit — the brain of the computer." },
+    { q: "Binary 1010 in decimal:", options: ["A) 8","B) 9","C) 10","D) 12"], correct:"C", explain:"1×8 + 0×4 + 1×2 + 0×1 = 10." }
+  ]
+};
+
+const summaries = {
+  'General Learning': "**General Learning** covers skills that apply everywhere:\n\n- **Critical thinking** – Analysing info and forming conclusions\n- **Note-taking** – Organising knowledge for review\n- **Memory techniques** – Spaced repetition, mnemonics, mind maps\n- **Time management** – Planning your study schedule\n- **Problem solving** – Breaking big problems into steps\n\nWould you like tips for a specific subject?",
+  'Mathematics': "**Mathematics** key areas:\n\n- **Arithmetic** – Addition, subtraction, multiplication, division\n- **Algebra** – Equations and unknowns (x, y)\n- **Geometry** – Shapes, angles, area, perimeter\n- **Statistics** – Mean, median, mode, probability\n- **Trigonometry** – Sin, cos, tan and right triangles\n\nWhich area would you like to explore?",
+  'Science': "**Science** major branches:\n\n- **Biology** – Living organisms, cells, genetics, ecosystems\n- **Chemistry** – Elements, reactions, the periodic table\n- **Physics** – Forces, energy, waves, electricity\n- **Earth Science** – Geology, weather, climate\n- **Astronomy** – Planets, stars, the universe\n\nWhich branch interests you most?",
+  'History': "**History** key periods:\n\n- **Ancient** – Egypt, Greece, Rome (before 500 AD)\n- **Medieval** – Feudalism, Crusades, Black Death (500–1500)\n- **Early Modern** – Renaissance, Reformation, Exploration (1500–1800)\n- **Modern** – Revolutions, World Wars, Cold War (1800–present)\n\nWhich period would you like to explore?",
+  'English': "**English & Literature** key areas:\n\n- **Reading comprehension** – Analysing texts\n- **Essay writing** – Structuring arguments with PEEL\n- **Grammar & punctuation** – Rules of the language\n- **Poetry analysis** – Themes, structure, language devices\n- **Shakespeare** – Classic plays and their meaning\n\nWhat would you like help with?",
+  'Computer Science': "**Computer Science** key areas:\n\n- **Programming** – Python, C++, JavaScript, Java\n- **Variables, Loops, Functions** – Core coding concepts\n- **Algorithms & Data Structures** – Efficient problem solving\n- **Computer Architecture** – CPU, RAM, storage\n- **Networking & Internet** – How computers communicate\n- **Cybersecurity** – Protecting systems and data\n\nWhat would you like to explore?"
+};
+
+// ── HELPERS ────────────────────────────────────────────────────────────
+function escHtml(t) { return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function formatText(t) {
+  return t
+    .replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre style="background:#e8e4dc;padding:10px 12px;border-radius:8px;font-family:monospace;font-size:12.5px;overflow-x:auto;margin:6px 0;line-height:1.5">$1</pre>')
+    .replace(/`([^`]+)`/g, '<code style="background:#e8e4dc;padding:1px 5px;border-radius:4px;font-family:monospace;font-size:13px">$1</code>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+}
+function scrollBottom() { const c=document.getElementById('chat-messages'); c.scrollTop=c.scrollHeight; }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,110)+'px'; }
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+
+function addUserMessage(text) {
+  document.getElementById('welcome-screen')?.remove();
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div'); d.className='msg user';
+  d.innerHTML='<div class="avatar user">You</div><div class="bubble">'+escHtml(text)+'</div>';
+  c.appendChild(d); scrollBottom();
+}
+function addAIMessage(text) {
+  document.getElementById('welcome-screen')?.remove();
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div'); d.className='msg ai';
+  d.innerHTML='<div class="avatar ai">🎓</div><div class="bubble">'+formatText(text)+'</div>';
+  c.appendChild(d); scrollBottom();
+}
+function showTyping() {
+  document.getElementById('welcome-screen')?.remove();
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div'); d.className='msg ai'; d.id='typing-msg';
+  d.innerHTML='<div class="avatar ai">🎓</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  c.appendChild(d); scrollBottom();
+}
+function removeTyping() { document.getElementById('typing-msg')?.remove(); }
+
+// ── QUIZ ───────────────────────────────────────────────────────────────
+function showQuiz() {
+  const qs = allQuizzes[currentSubject] || allQuizzes['General Learning'];
+  const q = qs[Math.floor(Math.random() * qs.length)];
+  document.getElementById('welcome-screen')?.remove();
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div'); d.className = 'msg ai';
+  const safeExplain = q.explain.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  const optsHtml = q.options.map(opt => {
+    const letter = opt[0];
+    return `<button class="quiz-option" onclick="answerQuiz(this,'${letter}','${q.correct}','${safeExplain}')">${escHtml(opt)}</button>`;
+  }).join('');
+  d.innerHTML = `<div class="avatar ai">🎓</div><div class="bubble"><strong>Quiz time! 🧠</strong><div class="quiz-card"><div class="quiz-q">${escHtml(q.q)}</div>${optsHtml}</div></div>`;
+  c.appendChild(d); scrollBottom();
+}
+function answerQuiz(btn, chosen, correct, explain) {
+  const all = btn.closest('.quiz-card').querySelectorAll('.quiz-option');
+  all.forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    setTimeout(() => addAIMessage('✅ **Correct! Well done!**\n\n' + explain + '\n\nWould you like another question?'), 300);
+  } else {
+    btn.classList.add('wrong');
+    all.forEach(b => { if (b.textContent.trim()[0] === correct) b.classList.add('correct'); });
+    setTimeout(() => addAIMessage('Not quite! The correct answer was **' + correct + '**.\n\n' + explain + '\n\nWant to try another?'), 300);
+  }
+}
+
+// ── SUBJECT ────────────────────────────────────────────────────────────
+function setSubject(subject, btn) {
+  currentSubject = subject;
+  document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('chat-title').textContent = subject;
+  setTimeout(() => addAIMessage('Now focusing on **' + subject + '**! 🎉\n\n' + summaries[subject]), 200);
+}
+function clearChat() {
+  const c = document.getElementById('chat-messages');
+  c.innerHTML = '<div class="welcome" id="welcome-screen"><div style="font-size:40px;margin-bottom:0.4rem">🎓</div><h3>Chat cleared!</h3><p>Ask me anything about <strong>' + currentSubject + '</strong>.</p></div>';
+}
+
+// ── MAIN HANDLER ────────────────────────────────────────────────────────
+function sendQuick(text) {
+  if (text === 'quiz') { showQuiz(); return; }
+  if (text === 'summary') { addAIMessage(summaries[currentSubject]); return; }
+  if (text === 'tip') { handleQuery('study tips'); return; }
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+  addUserMessage(text);
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    handleQuery(text.toLowerCase());
+    isLoading = false;
+    document.getElementById('send-btn').disabled = false;
+  }, 700);
+}
+
+function handleQuery(q) {
+  // quiz
+  if (/quiz|test me|give me a question|practice question/.test(q)) { showQuiz(); return; }
+  // summary
+  if (/summar|overview|what should i know|key topics|key points/.test(q)) { addAIMessage(summaries[currentSubject]); return; }
+  // greeting
+  if (/^(hi|hello|hey|good morning|good evening|howdy)/.test(q)) {
+    addAIMessage('Hello! 👋 Great to see you!\n\nI\'m your EduMind tutor, currently focused on **' + currentSubject + '**.\n\nYou can ask me to:\n- Explain any topic (try "Explain C++" or "What is photosynthesis?")\n- Quiz you on the subject\n- Give you a summary of key topics\n- Share study tips\n\nWhat would you like to learn today?'); return;
+  }
+  // thanks
+  if (/thank|thanks|helpful|great|awesome|good tutor/.test(q)) {
+    addAIMessage('You\'re very welcome! 😊 That\'s what I\'m here for.\n\nCuriosity is the most important skill in learning — keep asking questions!\n\nAnything else you\'d like to explore in **' + currentSubject + '**?'); return;
+  }
+
+  // topic matching — search all keyword patterns
+  for (const [pattern, answer] of Object.entries(topics)) {
+    const regex = new RegExp(pattern, 'i');
+    if (regex.test(q)) {
+      addAIMessage(answer); return;
+    }
+  }
+
+  // fallback
+  const subjectTopicHints = {
+    'General Learning': '"study tips", "how to learn", or ask me to quiz you',
+    'Mathematics': '"Pythagorean theorem", "algebra", "fractions", "percentages", or "geometry"',
+    'Science': '"photosynthesis", "cells", "Newton\'s laws", "gravity", or "periodic table"',
+    'History': '"World War 1", "World War 2", "French Revolution", or "Cold War"',
+    'English': '"essay writing", "grammar", or "Shakespeare"',
+    'Computer Science': '"C++", "Python", "JavaScript", "variables", "loops", "functions", or "algorithms"'
+  };
+  addAIMessage('I\'m not sure about that specific question, but I can help!\n\nFor **' + currentSubject + '**, try asking about: ' + subjectTopicHints[currentSubject] + '.\n\nOr click **"Quiz me"** to test your knowledge, or **"Summarize topic"** for an overview.\n\nYou can also switch subjects using the sidebar! 😊');
+}
+</script>
+</body>
+</html>
